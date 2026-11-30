@@ -28,3 +28,22 @@ export function validateStudent(student: Student): StudentErrors {
 
   return errors
 }
+
+export type AdminLoginErrors = Partial<Record<'adminEmail' | 'adminPassword', string>>
+
+export function validateAdminLogin(
+  adminEmail: string,
+  adminPassword: string,
+): AdminLoginErrors {
+  const errors: AdminLoginErrors = {}
+
+  if (!EMAIL_REGEX.test(adminEmail.trim())) {
+    errors.adminEmail = 'Invalid email address'
+  }
+
+  if (!adminPassword.trim()) {
+    errors.adminPassword = 'Password is required'
+  }
+
+  return errors
+}

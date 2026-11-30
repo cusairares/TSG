@@ -46,3 +46,20 @@
 .login-button:active {
   transform: scale(0.97);
 }
+
+.admin-login-fields .input-error,
+.admin-login-fields .input-error:focus {
+  border: 1.5px solid #B91C1C;
+}
+
+.admin-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-error {
+  color: #B91C1C;
+  font-size: 12px;
+  min-height: 16px;
+}

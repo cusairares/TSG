@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { validateStudent } from './validation.ts'
+import { validateAdminLogin, validateStudent } from './validation.ts'
 
 describe('validateStudent', () => {
   it('returns no errors for valid student', () => {
@@ -51,5 +51,27 @@ describe('validateStudent', () => {
     })
 
     assert.ok(errors.name)
+  })
+})
+
+describe('validateAdminLogin', () => {
+  it('returns no errors for valid credentials', () => {
+    const errors = validateAdminLogin('admin@example.com', 'secret')
+
+    assert.deepEqual(errors, {})
+  })
+
+  it('rejects invalid email', () => {
+    const errors = validateAdminLogin('not-an-email', 'secret')
+
+    assert.ok(errors.adminEmail)
+    assert.equal(errors.adminPassword, undefined)
+  })
+
+  it('rejects empty password', () => {
+    const errors = validateAdminLogin('admin@example.com', '   ')
+
+    assert.ok(errors.adminPassword)
+    assert.equal(errors.adminEmail, undefined)
   })
 })
