@@ -50,3 +50,8 @@
 .student-form-submit:active {
   transform: scale(0.97);
 }
+
+.student-form-fields .input-error,
+.student-form-fields .input-error:focus {
+  border: 1.5px solid #B91C1C;
+}
