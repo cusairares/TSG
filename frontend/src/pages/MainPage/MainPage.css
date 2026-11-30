@@ -1,0 +1,41 @@
+.main-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-page-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 24px;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.main-page-left {
+  flex: 1;
+  min-width: 280px;
+  max-width: 420px;
+}
+
+.main-page-right {
+  flex: 2;
+  min-width: 300px;
+  min-height: 600px;
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pdf-placeholder {
+  color: var(--main-color);
+  background-color: var(--secondary-color);
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
