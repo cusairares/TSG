@@ -8,8 +8,10 @@ type MainStore = {
   student: Student | null
   previewPdfUrl: string | null
   signedPdfUrl: string | null
+  signatureBlob: Blob | null
   setDirty: (dirty: boolean) => void
   setStudent: (student: Student | null) => void
+  setSignatureBlob: (signatureBlob: Blob | null) => void
   preview: (student: Student) => Promise<void>
   sign: (student: Student, signature: Blob) => Promise<void>
 }
@@ -29,12 +31,15 @@ export const useMainStore = create<MainStore>()(
       student: null,
       previewPdfUrl: null,
       signedPdfUrl: null,
+      signatureBlob: null,
       setDirty: (dirty) => set({ dirty }),
       setStudent: (student) => set({ student }),
+      setSignatureBlob: (signatureBlob) => set({ signatureBlob }),
       preview: async (student) => {
         const nextUrl = await documentService.preview(student)
         revokeUrl(get().previewPdfUrl)
-        set({ previewPdfUrl: nextUrl, dirty: false })
+        revokeUrl(get().signedPdfUrl)
+        set({ previewPdfUrl: nextUrl, signedPdfUrl: null, dirty: false })
       },
       sign: async (student, signature) => {
         const nextUrl = await documentService.sign(student, signature)

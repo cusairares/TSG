@@ -1,0 +1,62 @@
+.choose-image {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.choose-image-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.choose-image-input {
+  width: 100%;
+  border-radius: 6px;
+  background-color: var(--background-color);
+  color: var(--font-color);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--background-color);
+  transition: border 0.2s ease-in-out;
+}
+
+.choose-image-input:focus {
+  outline: none;
+  border: 1.5px solid #3B83F6;
+}
+
+.choose-image-input.input-error,
+.choose-image-input.input-error:focus {
+  border: 1.5px solid #B91C1C;
+}
+
+.choose-image-input::file-selector-button {
+  background-color: var(--secondary-color);
+  color: var(--main-color);
+  border: 0;
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin-right: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choose-image-error {
+  color: #B91C1C;
+  font-size: 12px;
+  min-height: 16px;
+}
+
+.choose-image-preview {
+  width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+  border-radius: 6px;
+  background-color: var(--background-color);
+  border: 1.5px solid var(--background-color);
+  padding: 8px;
+}
