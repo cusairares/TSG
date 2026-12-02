@@ -1,34 +1,52 @@
 .live-signature {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .live-signature-box {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   border-radius: 6px;
   background-color: var(--background-color);
-  color: var(--main-color);
-  font-size: 14px;
-  padding: 16px 12px;
-  border: 1.5px solid var(--background-color);
-  min-height: 120px;
+  border: 1.5px solid var(--secondary-color);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
 
-.live-signature-label {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--main-color);
-}
-
-.live-signature-preview {
+.live-signature-canvas {
   width: 100%;
-  max-height: 160px;
-  object-fit: contain;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.live-signature-clear {
+  align-self: flex-end;
+  background-color: var(--secondary-color);
+  color: var(--main-color);
+  border: 0;
   border-radius: 6px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease-in-out;
+}
+
+.live-signature-clear:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.live-signature-clear:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
