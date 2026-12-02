@@ -1,0 +1,19 @@
+:root {
+  --main-color: #0E374E;
+  --secondary-color: #EEF1F3;
+  --background-color: #F3F4F6;
+  --font-color: #000000;
+  --font-family: "Noto Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background-color: var(--background-color);
+  color: var(--font-color);
+  font-family: var(--font-family);
+}
