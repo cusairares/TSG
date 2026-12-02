@@ -1,0 +1,70 @@
+.sign-mode {
+  width: 100%;
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sign-mode-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--secondary-color);
+  padding: 4px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.sign-mode-button {
+  flex: 1;
+  white-space: nowrap;
+  background-color: transparent;
+  color: var(--main-color);
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out, transform 0.2s ease-in-out;
+}
+
+.sign-mode-button.active {
+  background-color: var(--secondary-color);
+  color: #000000;
+}
+
+.sign-mode-button:active {
+  transform: scale(0.97);
+}
+
+.sign-mode-submit {
+  background-color: var(--main-color);
+  color: #FFFFFF;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0;
+  flex-shrink: 0;
+  transition: transform 0.2s ease-in-out;
+}
+
+.sign-mode-submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sign-mode-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

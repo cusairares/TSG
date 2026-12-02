@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { SignMode } from '../types/signMode.ts'
 import type { Student } from '../types/student.ts'
 import { documentService } from '../utils/documentService.ts'
 
@@ -9,9 +10,11 @@ type MainStore = {
   previewPdfUrl: string | null
   signedPdfUrl: string | null
   signatureBlob: Blob | null
+  signMode: SignMode
   setDirty: (dirty: boolean) => void
   setStudent: (student: Student | null) => void
   setSignatureBlob: (signatureBlob: Blob | null) => void
+  setSignMode: (signMode: SignMode) => void
   preview: (student: Student) => Promise<void>
   sign: (student: Student, signature: Blob) => Promise<void>
 }
@@ -32,9 +35,16 @@ export const useMainStore = create<MainStore>()(
       previewPdfUrl: null,
       signedPdfUrl: null,
       signatureBlob: null,
+      signMode: SignMode.IMAGE,
       setDirty: (dirty) => set({ dirty }),
       setStudent: (student) => set({ student }),
       setSignatureBlob: (signatureBlob) => set({ signatureBlob }),
+      setSignMode: (signMode) => {
+        if (get().signMode === signMode) {
+          return
+        }
+        set({ signMode, signatureBlob: null })
+      },
       preview: async (student) => {
         const nextUrl = await documentService.preview(student)
         revokeUrl(get().previewPdfUrl)
