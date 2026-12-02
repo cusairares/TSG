@@ -1,10 +1,19 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
 import Header from '../../components/Header/Header'
 import StudentForm from '../../components/StudentForm/StudentForm'
+import { useMainStore } from '../../hooks/useMainStore'
 import './MainPage.css'
 
 function MainPage() {
-  const [isGenerated] = useState(false)
+  const dirty = useMainStore((state) => state.dirty)
+  const previewPdfUrl = useMainStore((state) => state.previewPdfUrl)
+
+  useEffect(() => {
+    const persistedStudent = useMainStore.getState().student
+    if (persistedStudent !== null) {
+      void persistedStudent
+    }
+  }, [])
 
   return (
     <div className="main-page">
@@ -14,8 +23,8 @@ function MainPage() {
           <StudentForm />
         </div>
         <div className="main-page-right">
-          {isGenerated ? (
-            <div className="pdf-preview">PDF</div>
+          {!dirty && previewPdfUrl ? (
+            <iframe className="pdf-preview" src={previewPdfUrl} title="Document Preview" />
           ) : (
             <div className="pdf-placeholder">Here would be the generated file</div>
           )}
