@@ -7,6 +7,7 @@ import { DocumentsModule } from './documents/documents.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Set up TypeORM using the database from config
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: createDatabaseConfig,

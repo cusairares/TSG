@@ -1,10 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type {} from 'multer';
 import PDFDocument from 'pdfkit';
-import { DataSource } from 'typeorm';
-import { Student } from '../students/entities/student.entity';
+import {
+  DOCUMENT_REPOSITORY,
+  type IRepository,
+} from '../interfaces/IRepository';
 import { StudentRequest } from './dto/student-request';
-import { Document } from './entities/document.entity';
 
 const MAX_SIGNATURE_BYTES = 500 * 1024;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -26,10 +27,13 @@ function isPngOrJpeg(buffer: Buffer): boolean {
 
 @Injectable()
 export class DocumentsService {
-  private readonly dataSource: DataSource;
+  private readonly repository: IRepository;
 
-  constructor(dataSource: DataSource) {
-    this.dataSource = dataSource;
+  constructor(
+    @Inject(DOCUMENT_REPOSITORY)
+    repository: IRepository,
+  ) {
+    this.repository = repository;
   }
 
   preview(student: StudentRequest, signature?: Buffer): Promise<Buffer> {
@@ -73,22 +77,10 @@ export class DocumentsService {
 
     const pdf = await this.preview(studentRequest, file.buffer);
 
-    const savedDocument = await this.dataSource.transaction(async (manager) => {
-      const student = manager.create(Student, {
-        name: studentRequest.name,
-        surname: studentRequest.surname,
-        email: studentRequest.email,
-        course: studentRequest.course,
-        observations: studentRequest.observations?.trim() || null,
-      });
-      const savedStudent = await manager.save(Student, student);
-
-      const document = manager.create(Document, {
-        student: savedStudent,
-        pdf,
-        signature: file.buffer,
-      });
-      return manager.save(Document, document);
+    const savedDocument = await this.repository.add({
+      student: studentRequest,
+      pdf,
+      signature: file.buffer,
     });
 
     return { id: savedDocument.id, pdf };
