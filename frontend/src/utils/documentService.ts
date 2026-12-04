@@ -28,7 +28,7 @@ export class DocumentService implements IDocumentService {
     }
     formData.append('signature', signature)
 
-    return this.fetchPdfUrl('/api/v1/documents', {
+    return this.fetchPdfUrl('/api/v1/documents/sign', {
       method: 'POST',
       body: formData,
     })

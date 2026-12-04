@@ -35,7 +35,7 @@ export class DocumentsController {
     return new StreamableFile(buffer);
   }
 
-  @Post()
+  @Post('sign')
   @UseInterceptors(
     FileInterceptor('signature', { limits: { fileSize: 500 * 1024 } }),
   )
