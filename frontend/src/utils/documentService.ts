@@ -52,6 +52,7 @@ export class DocumentService implements IDocumentService {
       params.set('order', request.order)
     }
 
+    // URLSearchParams.toString() URL-encodes and joins set pairs with "&" (e.g. "page=1&order=desc"); the ternary prepends "?" only if non-empty
     const qs = params.toString()
     const response = await fetch(`${this.baseUrl}/api/v1/admin/documents${qs ? `?${qs}` : ''}`, {
       signal,
