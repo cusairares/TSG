@@ -64,6 +64,10 @@ export class DocumentService implements IDocumentService {
     return (await response.json()) as ViewDocumentResponse
   }
 
+  downloadDocument(id: string): Promise<string> {
+    return this.fetchPdfUrl(`/api/v1/admin/documents/${encodeURIComponent(id)}/file`, {})
+  }
+
   private async fetchPdfUrl(path: string, init: RequestInit): Promise<string> {
     const response = await fetch(`${this.baseUrl}${path}`, init)
 

@@ -33,7 +33,10 @@ function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
   const [order, setOrder] = useState<SortOrder>('desc')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
+  // Triggers whenever page, sortBy, or order changes to refetch the document list and abort stale requests
   useEffect(() => {
     const controller = new AbortController()
 
@@ -84,6 +87,29 @@ function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
     setPage(next)
   }
 
+  async function handleDownload(id: string) {
+    setDownloadingId(id)
+    setDownloadError(null)
+    let url: string | null = null
+    try {
+      url = await documentService.downloadDocument(id)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `document-${id}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+    } catch {
+      setDownloadError('Failed to download document')
+    } finally {
+      if (url !== null) {
+        const objectUrl = url
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 0)
+      }
+      setDownloadingId(null)
+    }
+  }
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   let tableBodyContent
@@ -123,8 +149,13 @@ function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
         </td>
         <td className="admin-date-cell">{formatDate(doc.createdAt)}</td>
         <td>
-          <button type="button" className="admin-download-button" disabled>
-            Download
+          <button
+            type="button"
+            className="admin-download-button"
+            disabled={downloadingId !== null}
+            onClick={() => void handleDownload(doc.id)}
+          >
+            {downloadingId === doc.id ? 'Downloading...' : 'Download'}
           </button>
         </td>
       </tr>
@@ -157,6 +188,7 @@ function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
               />
             </div>
           </div>
+          {downloadError ? <p role="alert">{downloadError}</p> : null}
           <div className="admin-table-wrapper">
             <table className="admin-table">
               <thead>
