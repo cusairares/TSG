@@ -1,40 +1,136 @@
-import type { Course } from '../../types/courses'
+import { useEffect, useState } from 'react'
+import Dropdown from '../../components/Dropdown/Dropdown.tsx'
+import type { DocumentListItem, DocumentSortBy, SortOrder } from '../../types/document.ts'
+import { documentService } from '../../utils/documentService.ts'
 import './AdminDocumentsPage.css'
 
-export type AdminDocumentRow = {
-  id: string
-  studentName: string
-  course: Course
-  createdAt: string
-  signatureUrl?: string | null
+const PAGE_SIZE = 20
+
+const SORT_BY_OPTIONS = [
+  { value: 'date', label: 'Date' },
+  { value: 'name', label: 'Student' },
+] as const
+
+const ORDER_OPTIONS = [
+  { value: 'desc', label: 'Descending' },
+  { value: 'asc', label: 'Ascending' },
+] as const
+
+function formatDate(value: string): string {
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleString()
 }
 
-export type SortBy = 'date' | 'name'
-export type SortOrder = 'asc' | 'desc'
-
 export type AdminDocumentsPageProps = {
-  documents?: AdminDocumentRow[]
-  page?: number
-  totalPages?: number
-  sortBy?: SortBy
-  order?: SortOrder
-  onSortChange?: (sortBy: SortBy, order: SortOrder) => void
-  onPageChange?: (page: number) => void
-  onDownload?: (id: string) => void
   onLogout?: () => void
 }
 
-function AdminDocumentsPage({
-  documents = [],
-  page = 1,
-  totalPages = 1,
-  sortBy = 'date',
-  order = 'desc',
-  onSortChange,
-  onPageChange,
-  onDownload,
-  onLogout,
-}: AdminDocumentsPageProps) {
+function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
+  const [documents, setDocuments] = useState<DocumentListItem[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [sortBy, setSortBy] = useState<DocumentSortBy>('date')
+  const [order, setOrder] = useState<SortOrder>('desc')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    documentService
+      .viewDocuments({ page, limit: PAGE_SIZE, sortBy, order }, controller.signal)
+      .then((result) => {
+        setDocuments(result.items)
+        setTotal(result.total)
+        setLoading(false)
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return
+        }
+        setError('Failed to load documents')
+        setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [page, sortBy, order])
+
+  function handleSortByChange(next: DocumentSortBy) {
+    if (next === sortBy) {
+      return
+    }
+    setLoading(true)
+    setError(null)
+    setSortBy(next)
+    setPage(1)
+  }
+
+  function handleOrderChange(next: SortOrder) {
+    if (next === order) {
+      return
+    }
+    setLoading(true)
+    setError(null)
+    setOrder(next)
+    setPage(1)
+  }
+
+  function handlePageChange(next: number) {
+    if (next === page) {
+      return
+    }
+    setLoading(true)
+    setError(null)
+    setPage(next)
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+
+  let tableBodyContent
+  if (loading) {
+    tableBodyContent = (
+      <tr>
+        <td colSpan={5} className="admin-empty-cell">
+          Loading...
+        </td>
+      </tr>
+    )
+  } else if (error) {
+    tableBodyContent = (
+      <tr>
+        <td colSpan={5} className="admin-empty-cell">
+          {error}
+        </td>
+      </tr>
+    )
+  } else if (documents.length === 0) {
+    tableBodyContent = (
+      <tr>
+        <td colSpan={5} className="admin-empty-cell">
+          No signed documents yet
+        </td>
+      </tr>
+    )
+  } else {
+    tableBodyContent = documents.map((doc) => (
+      <tr key={doc.id}>
+        <td className="admin-student-cell">{doc.studentName}</td>
+        <td>
+          <span className="admin-course-badge">{doc.course}</span>
+        </td>
+        <td>
+          <span className="admin-signature-placeholder">No signature</span>
+        </td>
+        <td className="admin-date-cell">{formatDate(doc.createdAt)}</td>
+        <td>
+          <button type="button" className="admin-download-button" disabled>
+            Download
+          </button>
+        </td>
+      </tr>
+    ))
+  }
+
   return (
     <div className="admin-documents-page">
       <header className="admin-header">
@@ -47,28 +143,18 @@ function AdminDocumentsPage({
         <section className="admin-documents-card">
           <div className="admin-documents-toolbar">
             <div className="admin-sort-controls">
-              <label className="admin-sort-label">
-                Sort by
-                <select
-                  className="admin-select"
-                  value={sortBy}
-                  onChange={(e) => onSortChange?.(e.target.value as SortBy, order)}
-                >
-                  <option value="date">Date</option>
-                  <option value="name">Student</option>
-                </select>
-              </label>
-              <label className="admin-sort-label">
-                Order
-                <select
-                  className="admin-select"
-                  value={order}
-                  onChange={(e) => onSortChange?.(sortBy, e.target.value as SortOrder)}
-                >
-                  <option value="desc">Descending</option>
-                  <option value="asc">Ascending</option>
-                </select>
-              </label>
+              <Dropdown
+                label="Sort by"
+                value={sortBy}
+                options={SORT_BY_OPTIONS}
+                onChange={handleSortByChange}
+              />
+              <Dropdown
+                label="Order"
+                value={order}
+                options={ORDER_OPTIONS}
+                onChange={handleOrderChange}
+              />
             </div>
           </div>
           <div className="admin-table-wrapper">
@@ -82,53 +168,15 @@ function AdminDocumentsPage({
                   <th>Document</th>
                 </tr>
               </thead>
-              <tbody>
-                {documents.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="admin-empty-cell">
-                      No signed documents yet
-                    </td>
-                  </tr>
-                ) : (
-                  documents.map((doc) => (
-                    <tr key={doc.id}>
-                      <td className="admin-student-cell">{doc.studentName}</td>
-                      <td>
-                        <span className="admin-course-badge">{doc.course}</span>
-                      </td>
-                      <td>
-                        {doc.signatureUrl ? (
-                          <img
-                            className="admin-signature-image"
-                            src={doc.signatureUrl}
-                            alt={`${doc.studentName} signature`}
-                          />
-                        ) : (
-                          <span className="admin-signature-placeholder">No signature</span>
-                        )}
-                      </td>
-                      <td className="admin-date-cell">{doc.createdAt}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="admin-download-button"
-                          onClick={() => onDownload?.(doc.id)}
-                        >
-                          Download
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
+              <tbody>{tableBodyContent}</tbody>
             </table>
           </div>
           <div className="admin-pagination">
             <button
               type="button"
               className="admin-page-button"
-              disabled={page <= 1}
-              onClick={() => onPageChange?.(page - 1)}
+              disabled={loading || page <= 1}
+              onClick={() => handlePageChange(page - 1)}
             >
               Previous
             </button>
@@ -138,8 +186,8 @@ function AdminDocumentsPage({
             <button
               type="button"
               className="admin-page-button"
-              disabled={page >= totalPages}
-              onClick={() => onPageChange?.(page + 1)}
+              disabled={loading || page >= totalPages}
+              onClick={() => handlePageChange(page + 1)}
             >
               Next
             </button>

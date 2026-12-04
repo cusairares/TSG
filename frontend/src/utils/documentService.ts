@@ -1,4 +1,5 @@
 import type { IDocumentService } from '../interfaces/IDocumentService.ts'
+import type { ViewDocumentRequest, ViewDocumentResponse } from '../types/document.ts'
 import type { Student } from '../types/student.ts'
 
 export class DocumentService implements IDocumentService {
@@ -31,6 +32,36 @@ export class DocumentService implements IDocumentService {
       method: 'POST',
       body: formData,
     })
+  }
+
+  async viewDocuments(
+    request: ViewDocumentRequest = {},
+    signal?: AbortSignal,
+  ): Promise<ViewDocumentResponse> {
+    const params = new URLSearchParams()
+    if (request.page !== undefined) {
+      params.set('page', String(request.page))
+    }
+    if (request.limit !== undefined) {
+      params.set('limit', String(request.limit))
+    }
+    if (request.sortBy !== undefined) {
+      params.set('sortBy', request.sortBy)
+    }
+    if (request.order !== undefined) {
+      params.set('order', request.order)
+    }
+
+    const qs = params.toString()
+    const response = await fetch(`${this.baseUrl}/api/v1/admin/documents${qs ? `?${qs}` : ''}`, {
+      signal,
+    })
+
+    if (!response.ok) {
+      throw new Error(`Document request failed with status ${response.status}`)
+    }
+
+    return (await response.json()) as ViewDocumentResponse
   }
 
   private async fetchPdfUrl(path: string, init: RequestInit): Promise<string> {
