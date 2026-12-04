@@ -1,32 +1,27 @@
-# React + TypeScript + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite client for filling student forms, previewing/signing PDFs, and managing signed documents. Uses React Router, Zustand, and Oxlint.
 
-Currently, two official plugins are available:
+## Routes
+- `/` — Student form, unsigned PDF preview, signature input (PNG/JPEG upload or canvas drawing), and signed PDF viewer
+- `/admin/login` — Admin login page
+- `/admin/documents` — Protected paginated/sortable table with signature previews and PDF downloads
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Structure
+- `src/pages/` — Route pages (`MainPage`, `AdminLoginPage`, `AdminDocumentsPage`)
+- `src/components/` — Form, signature canvas/upload, header, and dropdown components
+- `src/hooks/` — Zustand stores (`useMainStore`, `useAdminStore`)
+- `src/utils/` — API clients (`documentService`, `loginService`) and form validation
+- `src/interfaces/` & `src/types/` — Service contracts and TypeScript types
 
-## React Compiler
+## Environment
+- `VITE_API_URL` — Optional backend base URL (default: `http://localhost:3000`)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Scripts
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+npm test
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
