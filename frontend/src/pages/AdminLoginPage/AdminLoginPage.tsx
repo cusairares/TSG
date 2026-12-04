@@ -1,20 +1,50 @@
 import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
+import { useAdminStore } from '../../hooks/useAdminStore'
 import { validateAdminLogin, type AdminLoginErrors } from '../../utils/validation'
 import './AdminLoginPage.css'
 
 function AdminLoginPage() {
+  const navigate = useNavigate()
+  const login = useAdminStore((state) => state.login)
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
   const [errors, setErrors] = useState<AdminLoginErrors>({})
+  const [submitError, setSubmitError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
 
     const validationErrors = validateAdminLogin(adminEmail, adminPassword)
     setErrors(validationErrors)
+    setSubmitError('')
 
     if (Object.keys(validationErrors).length > 0) {
       return
+    }
+
+    setSubmitting(true)
+    try {
+      const ok = await login({
+        email: adminEmail.trim(),
+        password: adminPassword,
+      })
+
+      if (!ok) {
+        setSubmitError('Invalid credentials')
+        return
+      }
+
+      navigate('/admin/documents', { replace: true })
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error && err.message.includes('401')
+          ? 'Invalid credentials'
+          : 'Login failed',
+      )
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -43,7 +73,8 @@ function AdminLoginPage() {
           />
           <span className="field-error">{errors.adminPassword ?? ''}</span>
         </div>
-        <button type="submit" className="login-button">
+        {submitError ? <span className="field-error">{submitError}</span> : null}
+        <button type="submit" className="login-button" disabled={submitting}>
           Login
         </button>
       </div>
