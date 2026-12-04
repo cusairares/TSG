@@ -10,7 +10,8 @@ async function bootstrap() {
   });
   app.setGlobalPrefix('api/v1');
   // Guardrail: validates DTO payloads at runtime and returns 400 Bad Request immediately on mismatch
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  // transform: true coerces incoming payloads and query strings into typed DTO instances (e.g., string params to numbers)
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

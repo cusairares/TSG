@@ -5,8 +5,8 @@ import {
   AddDocumentInput,
   DocumentListItem,
   IRepository,
-  ViewDocumentsQuery,
-  ViewDocumentsResult,
+  ViewDocumentRequest,
+  ViewDocumentResponse,
 } from '../interfaces/IRepository';
 import { Student } from '../students/entities/student.entity';
 
@@ -42,14 +42,14 @@ export class DocumentRepository implements IRepository {
     });
   }
 
-  async view(query: ViewDocumentsQuery = {}): Promise<ViewDocumentsResult> {
-    const sortBy = query.sortBy ?? 'date';
-    const order = query.order ?? (sortBy === 'name' ? 'asc' : 'desc');
+  async view(request: ViewDocumentRequest = {}): Promise<ViewDocumentResponse> {
+    const sortBy = request.sortBy ?? 'date';
+    const order = request.order ?? (sortBy === 'name' ? 'asc' : 'desc');
     const direction = order === 'asc' ? 'ASC' : 'DESC';
-    const page = Math.max(1, Math.floor(query.page ?? DEFAULT_PAGE));
+    const page = Math.max(1, Math.floor(request.page ?? DEFAULT_PAGE));
     const limit = Math.min(
       MAX_LIMIT,
-      Math.max(1, Math.floor(query.limit ?? DEFAULT_LIMIT)),
+      Math.max(1, Math.floor(request.limit ?? DEFAULT_LIMIT)),
     );
 
     const qb = this.dataSource

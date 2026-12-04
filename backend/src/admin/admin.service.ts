@@ -1,13 +1,25 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  DOCUMENT_REPOSITORY,
+  type IRepository,
+  type ViewDocumentRequest,
+  type ViewDocumentResponse,
+} from '../interfaces/IRepository';
 import { AdminLoginDto } from './dto/admin-login.dto';
 
 @Injectable()
 export class AdminService {
   private readonly configService: ConfigService;
+  private readonly repository: IRepository;
 
-  constructor(configService: ConfigService) {
+  constructor(
+    configService: ConfigService,
+    @Inject(DOCUMENT_REPOSITORY)
+    repository: IRepository,
+  ) {
     this.configService = configService;
+    this.repository = repository;
   }
 
   login(dto: AdminLoginDto): { ok: boolean } {
@@ -24,5 +36,9 @@ export class AdminService {
     }
 
     return { ok: true };
+  }
+
+  viewDocuments(request: ViewDocumentRequest): Promise<ViewDocumentResponse> {
+    return this.repository.view(request);
   }
 }

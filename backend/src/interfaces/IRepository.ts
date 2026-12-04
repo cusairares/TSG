@@ -1,8 +1,12 @@
+import type {
+  DocumentSortBy,
+  SortOrder,
+  ViewDocumentRequest,
+} from '../documents/dto/view-document-request';
 import { Document } from '../documents/entities/document.entity';
 import { Course } from '../students/entities/course.enum';
 
-export type DocumentSortBy = 'date' | 'name';
-export type SortOrder = 'asc' | 'desc';
+export type { DocumentSortBy, SortOrder, ViewDocumentRequest };
 
 export interface AddDocumentStudentInput {
   name: string;
@@ -18,13 +22,6 @@ export interface AddDocumentInput {
   signature: Buffer;
 }
 
-export interface ViewDocumentsQuery {
-  sortBy?: DocumentSortBy;
-  order?: SortOrder;
-  page?: number;
-  limit?: number;
-}
-
 export interface DocumentListItem {
   id: string;
   studentName: string;
@@ -32,7 +29,7 @@ export interface DocumentListItem {
   createdAt: Date;
 }
 
-export interface ViewDocumentsResult {
+export interface ViewDocumentResponse {
   items: DocumentListItem[];
   total: number;
 }
@@ -42,5 +39,5 @@ export const DOCUMENT_REPOSITORY = Symbol('DOCUMENT_REPOSITORY');
 
 export interface IRepository {
   add(input: AddDocumentInput): Promise<Document>;
-  view(query?: ViewDocumentsQuery): Promise<ViewDocumentsResult>;
+  view(request?: ViewDocumentRequest): Promise<ViewDocumentResponse>;
 }
