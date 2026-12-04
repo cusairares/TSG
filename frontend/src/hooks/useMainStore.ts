@@ -47,7 +47,6 @@ export const useMainStore = create<MainStore>()(
       student: null,
       previewPdfUrl: null,
       signedPdfUrl: null,
-      // Stored as a data URL string so it is JSON-serializable into localStorage
       signatureDataUrl: null,
       signMode: SignMode.IMAGE,
       setDirty: (dirty) => set({ dirty }),
@@ -76,8 +75,16 @@ export const useMainStore = create<MainStore>()(
       partialize: (state) => ({
         student: state.student,
         signMode: state.signMode,
-        signatureDataUrl: state.signatureDataUrl,
       }),
+      // Rehydrate only student and signMode so any stale signatureDataUrl in localStorage is ignored
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<Pick<MainStore, 'student' | 'signMode'>> | undefined
+        return {
+          ...current,
+          student: saved?.student ?? current.student,
+          signMode: saved?.signMode ?? current.signMode,
+        }
+      },
     },
   ),
 )
