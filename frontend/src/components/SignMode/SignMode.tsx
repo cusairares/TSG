@@ -8,14 +8,14 @@ function SignMode() {
   const signMode = useMainStore((state) => state.signMode)
   const setSignMode = useMainStore((state) => state.setSignMode)
   const student = useMainStore((state) => state.student)
-  const signatureBlob = useMainStore((state) => state.signatureBlob)
+  const signatureDataUrl = useMainStore((state) => state.signatureDataUrl)
   const sign = useMainStore((state) => state.sign)
 
   async function handleSign() {
-    if (!student || !signatureBlob) {
+    if (!student || !signatureDataUrl) {
       return
     }
-    await sign(student, signatureBlob)
+    await sign(student, signatureDataUrl)
   }
 
   return (
@@ -42,7 +42,7 @@ function SignMode() {
       <button
         type="button"
         className="sign-mode-submit"
-        disabled={!student || !signatureBlob}
+        disabled={!student || !signatureDataUrl}
         onClick={handleSign}
       >
         Sign

@@ -11,9 +11,9 @@ function MainPage() {
   const signedPdfUrl = useMainStore((state) => state.signedPdfUrl)
 
   useEffect(() => {
-    const persistedStudent = useMainStore.getState().student
-    if (persistedStudent !== null) {
-      void persistedStudent
+    const { student, previewPdfUrl, preview } = useMainStore.getState()
+    if (student !== null && previewPdfUrl === null) {
+      void preview(student).catch(() => {})
     }
   }, [])
 

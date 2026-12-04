@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useMainStore } from '../../hooks/useMainStore'
 import './LiveSignature.css'
 
@@ -16,8 +16,23 @@ function getPoint(canvas: HTMLCanvasElement, e: PointerEvent<HTMLCanvasElement>)
 function LiveSignature() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
-  const [hasDrawn, setHasDrawn] = useState(false)
-  const setSignatureBlob = useMainStore((state) => state.setSignatureBlob)
+  const [hasDrawn, setHasDrawn] = useState(() => useMainStore.getState().signatureDataUrl !== null)
+  const setSignatureDataUrl = useMainStore((state) => state.setSignatureDataUrl)
+
+  useEffect(() => {
+    const saved = useMainStore.getState().signatureDataUrl
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!saved || !canvas || !ctx) {
+      return
+    }
+    const img = new Image()
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    }
+    img.src = saved
+  }, [])
 
   function handlePointerDown(e: PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current
@@ -65,12 +80,7 @@ function LiveSignature() {
     if (canvas.hasPointerCapture(e.pointerId)) {
       canvas.releasePointerCapture(e.pointerId)
     }
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        return
-      }
-      setSignatureBlob(blob)
-    }, 'image/png')
+    setSignatureDataUrl(canvas.toDataURL('image/png'))
   }
 
   function handleClear() {
@@ -80,7 +90,7 @@ function LiveSignature() {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
     setHasDrawn(false)
-    setSignatureBlob(null)
+    setSignatureDataUrl(null)
   }
 
   return (

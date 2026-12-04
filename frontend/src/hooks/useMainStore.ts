@@ -9,20 +9,33 @@ type MainStore = {
   student: Student | null
   previewPdfUrl: string | null
   signedPdfUrl: string | null
-  signatureBlob: Blob | null
+  signatureDataUrl: string | null
   signMode: SignMode
   setDirty: (dirty: boolean) => void
   setStudent: (student: Student | null) => void
-  setSignatureBlob: (signatureBlob: Blob | null) => void
+  setSignatureDataUrl: (signatureDataUrl: string | null) => void
   setSignMode: (signMode: SignMode) => void
   preview: (student: Student) => Promise<void>
-  sign: (student: Student, signature: Blob) => Promise<void>
+  sign: (student: Student, signatureDataUrl: string) => Promise<void>
 }
 
 function revokeUrl(url: string | null): void {
   if (url) {
     URL.revokeObjectURL(url)
   }
+}
+
+// Converts persisted base64 data URL back to binary bytes for DocumentService FormData upload
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, base64] = dataUrl.split(',')
+  const mimeMatch = header.match(/data:([^;]+);base64/)
+  const mime = mimeMatch?.[1] ?? 'image/png'
+  const binary = atob(base64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i)
+  }
+  return new Blob([bytes], { type: mime })
 }
 
 //create returns a function take takes in a state creator
@@ -34,16 +47,17 @@ export const useMainStore = create<MainStore>()(
       student: null,
       previewPdfUrl: null,
       signedPdfUrl: null,
-      signatureBlob: null,
+      // Stored as a data URL string so it is JSON-serializable into localStorage
+      signatureDataUrl: null,
       signMode: SignMode.IMAGE,
       setDirty: (dirty) => set({ dirty }),
       setStudent: (student) => set({ student }),
-      setSignatureBlob: (signatureBlob) => set({ signatureBlob }),
+      setSignatureDataUrl: (signatureDataUrl) => set({ signatureDataUrl }),
       setSignMode: (signMode) => {
         if (get().signMode === signMode) {
           return
         }
-        set({ signMode, signatureBlob: null })
+        set({ signMode, signatureDataUrl: null })
       },
       preview: async (student) => {
         const nextUrl = await documentService.preview(student)
@@ -51,15 +65,19 @@ export const useMainStore = create<MainStore>()(
         revokeUrl(get().signedPdfUrl)
         set({ previewPdfUrl: nextUrl, signedPdfUrl: null, dirty: false })
       },
-      sign: async (student, signature) => {
-        const nextUrl = await documentService.sign(student, signature)
+      sign: async (student, signatureDataUrl) => {
+        const nextUrl = await documentService.sign(student, dataUrlToBlob(signatureDataUrl))
         revokeUrl(get().signedPdfUrl)
         set({ signedPdfUrl: nextUrl })
       },
     }),
     {
       name: 'student-form-storage',
-      partialize: (state) => ({ student: state.student }),
+      partialize: (state) => ({
+        student: state.student,
+        signMode: state.signMode,
+        signatureDataUrl: state.signatureDataUrl,
+      }),
     },
   ),
 )

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import { useMainStore } from '../../hooks/useMainStore'
 import './ChooseImage.css'
 
@@ -6,46 +6,43 @@ const MAX_SIGNATURE_BYTES = 500 * 1024
 const ALLOWED_TYPES = ['image/png', 'image/jpeg']
 
 function ChooseImage() {
-  const signatureBlob = useMainStore((state) => state.signatureBlob)
-  const setSignatureBlob = useMainStore((state) => state.setSignatureBlob)
+  const signatureDataUrl = useMainStore((state) => state.signatureDataUrl)
+  const setSignatureDataUrl = useMainStore((state) => state.setSignatureDataUrl)
   const [error, setError] = useState('')
-
-  const previewUrl = useMemo(
-    () => (signatureBlob ? URL.createObjectURL(signatureBlob) : null),
-    [signatureBlob],
-  )
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl)
-      }
-    }
-  }, [previewUrl])
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null
 
     if (!file) {
-      setSignatureBlob(null)
+      setSignatureDataUrl(null)
       setError('')
       return
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setSignatureBlob(null)
+      setSignatureDataUrl(null)
       setError('Only PNG and JPEG images are allowed')
       return
     }
 
     if (file.size > MAX_SIGNATURE_BYTES) {
-      setSignatureBlob(null)
+      setSignatureDataUrl(null)
       setError('Image must be at most 500KB')
       return
     }
 
-    setError('')
-    setSignatureBlob(file)
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setError('')
+        setSignatureDataUrl(reader.result)
+      }
+    }
+    reader.onerror = () => {
+      setSignatureDataUrl(null)
+      setError('Failed to read image')
+    }
+    reader.readAsDataURL(file)
   }
 
   return (
@@ -59,7 +56,9 @@ function ChooseImage() {
         />
         <span className="choose-image-error">{error}</span>
       </div>
-      {previewUrl ? <img className="choose-image-preview" src={previewUrl} alt="Signature preview" /> : null}
+      {signatureDataUrl ? (
+        <img className="choose-image-preview" src={signatureDataUrl} alt="Signature preview" />
+      ) : null}
     </div>
   )
 }
