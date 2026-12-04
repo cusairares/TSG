@@ -1,0 +1,222 @@
+.admin-documents-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-header {
+  width: 100%;
+  background-color: var(--main-color);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.admin-header-title {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.admin-logout-button {
+  background-color: #FFFFFF;
+  color: var(--main-color);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+}
+
+.admin-logout-button:active {
+  transform: scale(0.95);
+}
+
+.admin-documents-content {
+  padding: 24px;
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.admin-documents-card {
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-documents-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-sort-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-sort-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--main-color);
+}
+
+.admin-select {
+  border-radius: 6px;
+  background-color: var(--background-color);
+  color: var(--font-color);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--background-color);
+  transition: border 0.2s ease-in-out;
+}
+
+.admin-select:focus {
+  outline: none;
+  border: 1.5px solid #3B83F6;
+}
+
+.admin-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--secondary-color);
+  border-radius: 6px;
+}
+
+.admin-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.admin-table th {
+  background-color: var(--secondary-color);
+  color: var(--main-color);
+  font-weight: 700;
+  padding: 12px 14px;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--secondary-color);
+  vertical-align: middle;
+}
+
+.admin-student-cell {
+  font-weight: 600;
+  color: var(--font-color);
+}
+
+.admin-course-badge {
+  display: inline-block;
+  background-color: var(--secondary-color);
+  color: var(--main-color);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-signature-image {
+  max-width: 140px;
+  max-height: 48px;
+  object-fit: contain;
+  display: block;
+  background-color: var(--background-color);
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.admin-signature-placeholder {
+  font-size: 13px;
+  color: #6B7280;
+}
+
+.admin-date-cell {
+  white-space: nowrap;
+  color: var(--font-color);
+}
+
+.admin-download-button {
+  background-color: var(--main-color);
+  color: #FFFFFF;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s ease-in-out;
+}
+
+.admin-download-button:active {
+  transform: scale(0.97);
+}
+
+.admin-empty-cell {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--main-color);
+  font-weight: 600;
+}
+
+.admin-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-page-button {
+  background-color: var(--secondary-color);
+  color: var(--main-color);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+}
+
+.admin-page-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.admin-page-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-pagination-info {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--main-color);
+}
