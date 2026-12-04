@@ -35,6 +35,7 @@ function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
   const [error, setError] = useState<string | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [downloadError, setDownloadError] = useState<string | null>(null)
+  const [failedSignatures, setFailedSignatures] = useState<Record<string, true>>({})
 
   // Triggers whenever page, sortBy, or order changes to refetch the document list and abort stale requests
   useEffect(() => {
@@ -45,6 +46,7 @@ function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
       .then((result) => {
         setDocuments(result.items)
         setTotal(result.total)
+        setFailedSignatures({})
         setLoading(false)
       })
       .catch((err: unknown) => {
@@ -145,7 +147,19 @@ function AdminDocumentsPage({ onLogout }: AdminDocumentsPageProps) {
           <span className="admin-course-badge">{doc.course}</span>
         </td>
         <td>
-          <span className="admin-signature-placeholder">No signature</span>
+          {failedSignatures[doc.id] ? (
+            <span className="admin-signature-placeholder">No signature</span>
+          ) : (
+            <img
+              src={documentService.fetchSignatureUrl(doc.id)}
+              alt={`${doc.studentName} signature`}
+              className="admin-signature-image"
+              loading="lazy"
+              onError={() =>
+                setFailedSignatures((prev) => ({ ...prev, [doc.id]: true }))
+              }
+            />
+          )}
         </td>
         <td className="admin-date-cell">{formatDate(doc.createdAt)}</td>
         <td>

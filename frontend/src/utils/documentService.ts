@@ -68,6 +68,10 @@ export class DocumentService implements IDocumentService {
     return this.fetchPdfUrl(`/api/v1/admin/documents/${encodeURIComponent(id)}/file`, {})
   }
 
+  fetchSignatureUrl(id: string): string {
+    return `${this.baseUrl}/api/v1/admin/documents/${encodeURIComponent(id)}/signature`
+  }
+
   private async fetchPdfUrl(path: string, init: RequestInit): Promise<string> {
     const response = await fetch(`${this.baseUrl}${path}`, init)
 

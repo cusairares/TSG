@@ -6,4 +6,5 @@ export interface IDocumentService {
   sign(student: Student, signature: Blob): Promise<string>
   viewDocuments(request?: ViewDocumentRequest, signal?: AbortSignal): Promise<ViewDocumentResponse>
   downloadDocument(id: string): Promise<string>
+  fetchSignatureUrl(id: string): string
 }
