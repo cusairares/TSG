@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminModule } from './admin/admin.module';
 import { createDatabaseConfig } from './config/database.config';
 import { DocumentsModule } from './documents/documents.module';
 
@@ -13,6 +14,7 @@ import { DocumentsModule } from './documents/documents.module';
       useFactory: createDatabaseConfig,
     }),
     DocumentsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}
