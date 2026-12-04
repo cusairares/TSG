@@ -1,9 +1,16 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type {} from 'multer';
 import PDFDocument from 'pdfkit';
 import {
   DOCUMENT_REPOSITORY,
   type IRepository,
+  type ViewDocumentRequest,
+  type ViewDocumentResponse,
 } from '../interfaces/IRepository';
 import { StudentRequest } from './dto/student-request';
 
@@ -45,8 +52,10 @@ export class DocumentsService {
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      doc.text(`${student.name} ${student.surname}`);
-      doc.text(student.email);
+      doc.text(`Name: ${student.name}`);
+      doc.text(`Surname: ${student.surname}`);
+      doc.text(`Email: ${student.email}`);
+      doc.text(`Course: ${student.course}`);
       doc.moveDown();
       doc.text(
         'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
@@ -54,7 +63,8 @@ export class DocumentsService {
 
       if (signature) {
         doc.moveDown();
-        doc.image(signature, { fit: [200, 100] });
+        const x = doc.page.width - doc.page.margins.right - 200;
+        doc.image(signature, x, doc.y, { fit: [200, 100], align: 'right' });
       }
 
       doc.end();
@@ -84,5 +94,17 @@ export class DocumentsService {
     });
 
     return { id: savedDocument.id, pdf };
+  }
+
+  async getDocumentFile(id: string): Promise<Buffer> {
+    const pdf = await this.repository.findPdfById(id);
+    if (!pdf) {
+      throw new NotFoundException('Document not found');
+    }
+    return pdf;
+  }
+
+  viewDocuments(request: ViewDocumentRequest): Promise<ViewDocumentResponse> {
+    return this.repository.view(request);
   }
 }

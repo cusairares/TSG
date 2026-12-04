@@ -40,4 +40,5 @@ export const DOCUMENT_REPOSITORY = Symbol('DOCUMENT_REPOSITORY');
 export interface IRepository {
   add(input: AddDocumentInput): Promise<Document>;
   view(request?: ViewDocumentRequest): Promise<ViewDocumentResponse>;
+  findPdfById(id: string): Promise<Buffer | null>;
 }

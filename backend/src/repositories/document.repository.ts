@@ -88,4 +88,15 @@ export class DocumentRepository implements IRepository {
 
     return { items, total };
   }
+
+  async findPdfById(id: string): Promise<Buffer | null> {
+    const document = await this.dataSource
+      .getRepository(Document)
+      .createQueryBuilder('document')
+      .select(['document.id', 'document.pdf'])
+      .where('document.id = :id', { id })
+      .getOne();
+
+    return document?.pdf ?? null;
+  }
 }

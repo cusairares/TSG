@@ -16,6 +16,6 @@ import { Document } from './entities/document.entity';
     { provide: DOCUMENT_REPOSITORY, useClass: DocumentRepository },
   ],
   // Exports expose tokens to importing modules without re-specifying the concrete class
-  exports: [DOCUMENT_REPOSITORY],
+  exports: [DocumentsService],
 })
 export class DocumentsModule {}
