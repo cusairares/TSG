@@ -17,19 +17,24 @@ import { StudentRequest } from './dto/student-request';
 const MAX_SIGNATURE_BYTES = 500 * 1024;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-function isPngOrJpeg(buffer: Buffer): boolean {
+function detectSignatureMimeType(
+  buffer: Buffer,
+): 'image/png' | 'image/jpeg' | null {
   if (
     buffer.length >= PNG_MAGIC.length &&
     buffer.subarray(0, PNG_MAGIC.length).equals(PNG_MAGIC)
   ) {
-    return true;
+    return 'image/png';
   }
-  return (
+  if (
     buffer.length >= 3 &&
     buffer[0] === 0xff &&
     buffer[1] === 0xd8 &&
     buffer[2] === 0xff
-  );
+  ) {
+    return 'image/jpeg';
+  }
+  return null;
 }
 
 @Injectable()
@@ -81,7 +86,7 @@ export class DocumentsService {
     if (file.buffer.length > MAX_SIGNATURE_BYTES) {
       throw new BadRequestException('Signature image exceeds 500KB limit');
     }
-    if (!isPngOrJpeg(file.buffer)) {
+    if (!detectSignatureMimeType(file.buffer)) {
       throw new BadRequestException('Signature must be a PNG or JPEG image');
     }
 
@@ -102,6 +107,19 @@ export class DocumentsService {
       throw new NotFoundException('Document not found');
     }
     return pdf;
+  }
+
+  async getDocumentSignature(
+    id: string,
+  ): Promise<{ buffer: Buffer; mimeType: string }> {
+    const buffer = await this.repository.findSignatureById(id);
+    if (!buffer || buffer.length === 0) {
+      throw new NotFoundException('Signature not found');
+    }
+    return {
+      buffer,
+      mimeType: detectSignatureMimeType(buffer) ?? 'application/octet-stream',
+    };
   }
 
   viewDocuments(request: ViewDocumentRequest): Promise<ViewDocumentResponse> {

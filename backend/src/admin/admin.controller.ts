@@ -50,4 +50,16 @@ export class AdminController {
       disposition: `attachment; filename="document-${id}.pdf"`,
     });
   }
+
+  @Get('documents/:id/signature')
+  async getSignature(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StreamableFile> {
+    const { buffer, mimeType } =
+      await this.documentsService.getDocumentSignature(id);
+    return new StreamableFile(buffer, {
+      type: mimeType,
+      disposition: 'inline',
+    });
+  }
 }

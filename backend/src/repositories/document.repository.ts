@@ -99,4 +99,15 @@ export class DocumentRepository implements IRepository {
 
     return document?.pdf ?? null;
   }
+
+  async findSignatureById(id: string): Promise<Buffer | null> {
+    const document = await this.dataSource
+      .getRepository(Document)
+      .createQueryBuilder('document')
+      .select(['document.id', 'document.signature'])
+      .where('document.id = :id', { id })
+      .getOne();
+
+    return document?.signature ?? null;
+  }
 }
